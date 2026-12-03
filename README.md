@@ -2,7 +2,7 @@
 
 How much of each Solana long-tail token you could actually sell, and how much would just disappear into price impact.
 
-Live: https://exit-index-chi.vercel.app
+Live: https://exit-index.seedlesslabs.xyz
 
 Every night it measures up to 2,000 active Solana tokens. For each one it works out how much USDC you could sell within 5% price impact, compares that with the token's listed market value, and ranks the results. The headline is the median sellable share. Most long-tail "value" can't be sold at the quoted price.
 
@@ -13,7 +13,7 @@ Every night it measures up to 2,000 active Solana tokens. For each one it works 
 
 Quotes come from onchain constant-product pool reserves where they can, and from Jupiter's routed quote otherwise. Token data is [powered by CoinGecko](https://www.coingecko.com/en/api). Each night every coin is also checked against the Solana Foundation token registry ([tokens.xyz](https://www.tokens.xyz/)): registered or not, registry risk grade, and any live advisory. Tonight's split: 9% of coins are registered, and the typical registered coin can sell 5× more of its price tag.
 
-Companion app: [Bag Exit](https://bag-exit.vercel.app) scans a wallet and builds a staged sell plan from the same engine.
+Companion app: [Bag Exit](https://bag-exit.seedlesslabs.xyz) scans a wallet and builds a staged sell plan from the same engine.
 
 ## Run
 
