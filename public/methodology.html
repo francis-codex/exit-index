@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>methodology · exit-value index</title>
+<meta name="description" content="How the Exit-Value Index measures what Solana long-tail tokens actually sell for, where it can be wrong, and how accurate it is.">
+<meta property="og:image" content="https://exit-index.vercel.app/api/card">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+<nav><a class="brand" href="/">exit-value index</a><a href="/#rankings">rankings</a><a href="/methodology">methodology</a><a href="#accuracy">accuracy</a></nav>
+
+<h1>methodology</h1>
+<p class="sub">One question per token, every night: if you sold right now, how much of its listed value could you actually get out before the price moves 5%?</p>
+
+<h2>universe</h2>
+<p>Solana DEX pools come from CoinGecko's on-chain pool data, ranked by reserve. We drop the junk first: fully diluted value over $100B, reserve more than twice the token's FDV, or fewer than 24 trades in the last 24 hours. That leaves about 4,000 active tokens; the index takes the 2,000 with the deepest reserve. Stablecoins and liquid staking tokens are measured and shown, but kept out of the headline numbers.</p>
+
+<h2>what we measure</h2>
+<p><b>Listed value</b> is price × total supply, the number most screens show as market cap. <b>Sellable at 5%</b> is the largest single sell before the price impact reaches 5%. <b>Share sellable</b> is the second divided by the first. We also quote three exits for every token: a $1k, $10k and $100k sell into USDC.</p>
+<p>Two ways to get there, and every row says which one it used:</p>
+<ul>
+  <li><b>Modelled</b> (local constant-product): when one pool holds at least half the token's DEX liquidity and it's a plain constant-product pool (PumpSwap, Raydium v4, Raydium CPMM), we read its reserves on-chain and simulate the sell exactly, fees included. The 5% line is solved directly from the reserves.</li>
+  <li><b>Quoted</b> (Jupiter routed): everything else (concentrated liquidity, split liquidity, token extensions) gets live Jupiter quotes at the three sizes. We fit a constant-product depth to the largest informative quote and solve the 5% line from it. If even $100k moves the price less than 0.05%, the fit is noise, so we report a floor ("≥") instead of a number.</li>
+</ul>
+
+<h2>headline</h2>
+<p>The headline is the <b>median token's share sellable</b>, not the dollar total. The dollar total ($ sellable over $ listed, across all tokens) is shown second, because a handful of huge-supply tokens with paper caps in the billions and a few thousand dollars of liquidity dominate it. The median says what a typical long-tail token looks like.</p>
+
+<h2>grades are confidence, not quality</h2>
+<p>Every row carries a score out of 100 and a grade (A ≥ 85, B ≥ 70, C ≥ 50, D below). It's how much to trust <i>this number</i>, not whether the token is good. Points come off for each reason to trust it less:</p>
+<div class="panel scroll"><table>
+<thead><tr><th class="l">reason</th><th>points off</th></tr></thead>
+<tbody>
+<tr><td class="l">live mint authority (supply can grow)</td><td>20</td></tr>
+<tr><td class="l">live freeze authority (your tokens can be frozen)</td><td>20</td></tr>
+<tr><td class="l">top 10 holders own over 50% of supply</td><td>15</td></tr>
+<tr><td class="l">pool under 24 hours old</td><td>15</td></tr>
+<tr><td class="l">liquidity split across pools</td><td>10</td></tr>
+<tr><td class="l">transfer-hook or pausable token</td><td>10</td></tr>
+<tr><td class="l">routed quote, not simulated · no live Jupiter check · fee tier assumed · holder data missing</td><td>5 each</td></tr>
+</tbody></table></div>
+<p>Separately, tokens whose LP was pulled since the last run are flagged in red.</p>
+
+<h2>red team: where this is wrong</h2>
+<ul>
+  <li><b>One sell, one moment.</b> We measure a single market sell at 02:00 WAT. A patient seller who splits the exit over hours gets more, because pools refill between sells. That's what <a href="https://bag-exit.vercel.app">Bag Exit</a> plans for. The index measures what's there right now.</li>
+  <li><b>Total supply flatters caps.</b> Listed value uses total supply, including locked and unvested tokens. That makes the unsellable share look worse than "circulating" figures would. We keep it because it's the number traders see.</li>
+  <li><b>Modelled rows see one pool.</b> They only cover the main pool, and that pool holds at least half the liquidity. Jupiter could route part of a sell through others, so modelled sellable is a mild underestimate.</li>
+  <li><b>The fit is constant-product.</b> Quoted rows fit a constant-product curve to a concentrated-liquidity book. A CLMM can be deep near the price and thin past it, so the 5% line can be off in either direction. These rows lose 5 points for it.</li>
+  <li><b>PumpSwap bias.</b> On PumpSwap the model predicts about 0.6 percentage points more impact than real sells showed (see accuracy). Sellable there leans conservative.</li>
+  <li><b>Thin data, small tokens.</b> Holder data is capped at the top 40 holders. Tokens with no price tonight are left out rather than guessed.</li>
+  <li><b>Not advice.</b> Liquidity changes by the minute. A grade A, 50%-sellable token can still go to zero tomorrow.</li>
+</ul>
+
+<h2 id="accuracy">accuracy</h2>
+<p>Two checks, both run from the same engine that builds the index.</p>
+<p><b>Calibration:</b> for sampled pools, our local simulation is compared with a Jupiter quote on the same pool at the same moment. Error is the absolute difference in output.</p>
+<div class="panel scroll"><table>
+<thead><tr><th class="l">pool type</th><th>pools</th><th>median error</th><th>p90 error</th></tr></thead>
+<tbody id="calib"><tr><td class="l dim" colspan="4">loading…</td></tr></tbody>
+</table></div>
+<p><b>Backtest on real sells:</b> <span id="bt">loading…</span></p>
+<p class="dim">A CI gate fails the engine build if median calibration error regresses by more than 0.5 percentage points.</p>
+
+<h2>data</h2>
+<p>Pool lists, pool trades, token metadata and holder concentration come from the <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a>. Reserves come from Solana RPC. Routed quotes come from Jupiter. The site only publishes what's derived from them, refreshed every night.</p>
+
+<footer><span>Powered by <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko</a></span><span>quotes: Jupiter</span><a href="https://bag-exit.vercel.app" rel="noopener">Bag Exit</a><span>not financial advice</span></footer>
+</main>
+<script>
+const NAMES = { 'pumpswap': 'PumpSwap', 'raydium-v4': 'Raydium v4', 'raydium-cpmm': 'Raydium CPMM' };
+const p = (n) => (n < 0.001 && n > 0 ? '<0.001' : n.toFixed(3)) + '%';
+fetch('/data/accuracy.json').then((r) => r.json()).then((a) => {
+  const c = a.calibration;
+  document.getElementById('calib').innerHTML = c ? Object.entries(c.types).map(([k, v]) =>
+    `<tr><td class="l">${NAMES[k] || k}</td><td>${v.n}</td><td>${p(v.medianPct)}</td><td>${p(v.p90Pct)}</td></tr>`).join('')
+    + `<tr><td class="l dim" colspan="4">run ${c.at.slice(0, 10)}</td></tr>` : '<tr><td class="l dim" colspan="4">no calibration run published yet</td></tr>';
+  const b = a.backtest;
+  document.getElementById('bt').textContent = `${b.sells.toLocaleString('en-US')} real sells of $${b.minUsd}+ from CoinGecko pool trades, each predicted from reserves snapshotted up to 15 minutes before it and compared with the price move that actually happened. Median absolute error: ${b.medianAbsErrPp.raydium} percentage points on Raydium, ${b.medianAbsErrPp.pumpswap} on PumpSwap (bias +${b.biasPp.pumpswap}pp: the model is slightly pessimistic there). Run ${b.at}.`;
+}).catch(() => { document.getElementById('bt').textContent = 'could not load.'; });
+</script>
+</body>
+</html>

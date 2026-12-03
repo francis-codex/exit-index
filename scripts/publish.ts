@@ -1,0 +1,41 @@
+// Publish step: nightly batch output -> site data. `node scripts/publish.ts [--deploy]`.
+// Source: $LONGTAIL_DIR (default ~/longtail). Writes data/index.json (functions), public/data/*.json (pages).
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { slimIndex } from '../lib/data.ts';
+
+const LT = process.env.LONGTAIL_DIR ?? join(homedir(), 'longtail');
+const root = new URL('..', import.meta.url).pathname;
+const read = (p: string) => JSON.parse(readFileSync(join(LT, p), 'utf8'));
+
+const index = slimIndex(read('data/index/latest.json'));
+if (!index.rows.length || !index.headline?.date) throw new Error('latest.json has no rows or headline, refusing to publish');
+
+const history = (read('data/index/history.json') as any[]).slice(-30).map((h) => ({
+  date: h.date,
+  tokens: h.tokens,
+  unsellablePct: h.unsellablePct,
+  medianSellableSharePct: h.medianSellableSharePct,
+  medianHaircut10kPct: h.medianHaircut10kPct,
+}));
+
+// Accuracy: calibration aggregates from the engine baseline, backtest from the 2 Dec run (3,222 real sells >= $200).
+const calibPath = 'engine/calib/baseline.json';
+const calib = existsSync(join(LT, calibPath)) ? read(calibPath) : null;
+const accuracy = {
+  calibration: calib ? { at: calib.at, types: calib.types } : null,
+  backtest: { at: '2026-12-02', sells: 3222, minUsd: 200, medianAbsErrPp: { pumpswap: 0.59, raydium: 0.26 }, biasPp: { pumpswap: 0.58 } },
+};
+
+mkdirSync(join(root, 'data'), { recursive: true });
+mkdirSync(join(root, 'public/data'), { recursive: true });
+const out = JSON.stringify(index);
+writeFileSync(join(root, 'data/index.json'), out);
+writeFileSync(join(root, 'public/data/rankings.json'), out);
+writeFileSync(join(root, 'public/data/history.json'), JSON.stringify(history));
+writeFileSync(join(root, 'public/data/accuracy.json'), JSON.stringify(accuracy));
+console.log(`published ${index.headline.date}: ${index.rows.length} rows, ${(out.length / 1024).toFixed(0)} KB, ${history.length} days`);
+
+if (process.argv.includes('--deploy')) execFileSync('vercel', ['--prod', '--yes'], { cwd: root, stdio: 'inherit' });

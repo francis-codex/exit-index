@@ -1,0 +1,21 @@
+{
+  "name": "exit-index",
+  "version": "0.1.0",
+  "description": "Exit-Value Index: how much of each Solana long-tail token's listed value can actually be sold.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "node server.ts",
+    "publish:data": "node scripts/publish.ts",
+    "test": "node --test test/*.test.ts"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "satori": "^0.64.3"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

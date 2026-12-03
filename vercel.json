@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "functions": {
+    "api/token.ts": { "maxDuration": 10, "includeFiles": "data/**" },
+    "api/card.ts": { "maxDuration": 15, "includeFiles": "{assets,data}/**" }
+  },
+  "rewrites": [
+    { "source": "/t/:mint", "destination": "/api/token?mint=:mint" },
+    { "source": "/methodology", "destination": "/methodology.html" }
+  ]
+}
