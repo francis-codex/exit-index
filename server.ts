@@ -6,7 +6,7 @@ import token from './api/token.ts';
 import card from './api/card.ts';
 
 const PORT = Number(process.env.PORT ?? 8788);
-const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.json': 'application/json' };
+const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
 createServer(async (req, res) => {
   const path = new URL(req.url ?? '/', 'http://x').pathname;
   if (path.startsWith('/t/')) { req.url = `/api/token?mint=${encodeURIComponent(path.slice(3))}`; return token(req, res); }
