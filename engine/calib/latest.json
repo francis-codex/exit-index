@@ -1,0 +1,21 @@
+{
+  "at": "2026-12-02T16:32:15.006Z",
+  "skipped": 29,
+  "types": {
+    "pumpswap": {
+      "n": 120,
+      "medianPct": 0,
+      "p90Pct": 0.0181
+    },
+    "raydium-v4": {
+      "n": 12,
+      "medianPct": 0,
+      "p90Pct": 0.0031
+    },
+    "raydium-cpmm": {
+      "n": 12,
+      "medianPct": 0,
+      "p90Pct": 0.0319
+    }
+  }
+}

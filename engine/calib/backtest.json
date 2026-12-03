@@ -1,0 +1,20 @@
+{
+  "at": "2026-12-02T16:32:22.099Z",
+  "minUsd": 200,
+  "maxSnapAgeS": 999999,
+  "sells": 2103,
+  "types": {
+    "pumpswap": {
+      "n": 2037,
+      "medianAbsErrPp": 0.591,
+      "p90AbsErrPp": 1.062,
+      "medianBiasPp": 0.59
+    },
+    "raydium": {
+      "n": 66,
+      "medianAbsErrPp": 0.266,
+      "p90AbsErrPp": 2.806,
+      "medianBiasPp": 0.254
+    }
+  }
+}

@@ -8,7 +8,9 @@
   "scripts": {
     "dev": "node server.ts",
     "publish:data": "node scripts/publish.ts",
-    "test": "node --test test/*.test.ts"
+    "test": "node --test test/*.test.ts engine/test/*.test.ts",
+    "batch": "node batch/batch.ts",
+    "batch:sample": "LIMIT=60 WORKERS=4 INDEX_OUT=./out node batch/batch.ts"
   },
   "license": "MIT",
   "dependencies": {

@@ -19,9 +19,16 @@ Quotes come from onchain constant-product pool reserves where they can, and from
 
 Companion app: [Bag Exit](https://bag-exit.seedlesslabs.xyz) scans a wallet and builds a staged sell plan from the same engine.
 
+## Layout
+
+- `batch/batch.ts` the nightly batch: picks the universe from CoinGecko, measures every token, writes the night's index
+- `engine/` the exit-value engine: constant-product reserves math, pool picks, Jupiter quotes, confidence grade, plus calibration (`engine/calib/`)
+- `scripts/publish.ts` turns a night's output into site data and deploys
+- `public/`, `api/`, `server.ts` the site
+
 ## How the CoinGecko API is used
 
-All calls run in the nightly batch, server-side. The key never ships to the site; the site serves only our computed numbers.
+All calls run in the nightly batch (`batch/batch.ts` and `engine/src/pools.ts`), server-side. The key never ships to the site; the site serves only our computed numbers.
 
 | endpoint | used for |
 |---|---|
@@ -50,7 +57,15 @@ npm install
 node server.ts                           # http://localhost:8788
 ```
 
-Nightly pipeline (needs `.env`, see `.env.example`):
+Rerun the pipeline yourself (needs `CG_KEY` and `SOLANA_RPC`, see `.env.example`). A sample run takes ~30s and writes `./out/latest.json`:
+
+```
+set -a; . ./.env; set +a
+npm run batch:sample                     # 60-token sample: coingecko megafilter -> jupiter gate -> onchain reserves -> index
+npm run batch                            # the full nightly universe (up to 2,000 tokens)
+```
+
+Nightly pipeline on our machine:
 
 ```
 node scripts/publish.ts                  # nightly batch output (~/longtail) -> site data
