@@ -178,3 +178,6 @@ footer a { color:var(--dim); }
 }
 .prose h2 { margin:56px 0 14px; padding-top:16px; border-top:1px solid var(--line); }
 .prose .panel { margin:14px 0 18px; }
+.regcmp { display:grid; gap:18px; max-width:720px; }
+.regcmp .ends { margin:0 0 8px; }
+td .cls.reg { color:var(--dim); }

@@ -5,16 +5,21 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { slimIndex } from '../lib/data.ts';
+import { withRegistry } from '../lib/registry.ts';
 
 const LT = process.env.LONGTAIL_DIR ?? join(homedir(), 'longtail');
 const root = new URL('..', import.meta.url).pathname;
 const read = (p: string) => JSON.parse(readFileSync(join(LT, p), 'utf8'));
 
-const index = slimIndex(read('data/index/latest.json'));
+let index = slimIndex(read('data/index/latest.json'));
 if (!index.rows.length || !index.headline?.date) throw new Error('latest.json has no rows or headline, refusing to publish');
 // Stale guard: a failed batch leaves yesterday's file; never redeploy it as today's.
 const today = new Date().toISOString().slice(0, 10);
 if (process.argv.includes('--require-today') && index.headline.date !== today) throw new Error(`latest.json is ${index.headline.date}, not ${today}: batch did not finish, refusing to publish`);
+
+// Solana Foundation registry check (tokens.xyz). Never blocks a publish.
+try { index = await withRegistry(index); console.log(`registry: ${index.headline.regListed}/${index.headline.regChecked} tokens listed`); }
+catch (e) { console.warn(`registry skipped: ${(e as Error).message}`); }
 
 const history = (read('data/index/history.json') as any[]).slice(-30).map((h) => ({
   date: h.date,

@@ -17,7 +17,7 @@ function page(title: string, desc: string, og: string, url: string, body: string
 export function tokenHtml(r: Row, index: Index, origin: string): string {
   const H = index.headline;
   const name = label(r);
-  const flags = [r.lp && 'LP pulled', r.ma && 'mint authority live', r.fa && 'freeze authority live'].filter(Boolean) as string[];
+  const flags = [r.adv && `registry: ${r.adv}`, r.lp && 'LP pulled', r.ma && 'mint authority live', r.fa && 'freeze authority live'].filter(Boolean) as string[];
   const exits = index.sizes.map((size, i) => {
     const imp = r.imp[i];
     const net = imp === null ? null : size * (1 - imp / 100);
@@ -36,6 +36,7 @@ export function tokenHtml(r: Row, index: Index, origin: string): string {
 <p class="lede" style="max-width:30ch">of its listed value can actually be sold at ${index.maxImpactPct}% slippage.</p>
 <div class="paper"><div class="bar" role="img" aria-label="${esc(sp)} of listed value sellable"><i style="width:${w}%"></i></div>
 <div class="ends"><span class="hot">sellable ${r.lb ? '≥ ' : ''}${usd(r.sell)}</span><span>listed ${usd(r.cap)}</span></div></div>
+${r.reg == null ? '' : `<p class="note" style="margin:18px 0 0">${r.reg ? `listed in the solana foundation's token registry (<a href="https://www.tokens.xyz/" rel="noopener">tokens.xyz</a>)${r.rg ? `, registry risk grade ${r.rg}` : ''}.` : `not in the solana foundation's token registry (<a href="https://www.tokens.xyz/" rel="noopener">tokens.xyz</a>). not proof of a scam, but no one has vouched for it.`}</p>`}
 ${flags.length ? `<p style="margin:18px 0 0">${flags.map((f) => `<span class="flag">${esc(f)}</span>`).join(' ')}</p>` : ''}
 </section>
 <div class="strip">

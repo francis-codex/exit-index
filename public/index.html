@@ -52,13 +52,21 @@
 </section>
 
 <section class="sec" id="rankings">
-  <div class="label"><span>02 · rankings</span><span id="rk-n"></span></div>
+  <div class="label"><span>02 · registry</span><span>source: tokens.xyz</span></div>
+  <h2>coins the solana foundation knows are easier to sell</h2>
+  <p class="sub" id="reg-sub" style="margin:0 0 18px;max-width:62ch">the solana foundation keeps a registry of known coins at tokens.xyz. we check every coin in the index against it each night.</p>
+  <div class="regcmp" id="regcmp"></div>
+</section>
+
+<section class="sec">
+  <div class="label"><span>03 · rankings</span><span id="rk-n"></span></div>
   <h2>every token, paper value against real exit</h2>
   <p class="note">Listed value is price × supply. Sellable is the most you can sell in one go before the price moves 5%. The bar is the listed value; the orange sliver is the part you could get out. Click a column to sort, a token for its page and share card.</p>
   <div class="controls">
     <input id="q" placeholder="search symbol, name or mint" autocomplete="off">
     <select id="grade"><option value="">all grades</option><option>A</option><option>B</option><option>C</option><option>D</option></select>
     <select id="cls"><option value="token">long-tail tokens</option><option value="">incl. stables + LSTs</option></select>
+    <select id="reg"><option value="">listed or not</option><option value="1">in the registry</option><option value="0">not in the registry</option></select>
     <select id="flags"><option value="">any flags</option><option value="1">flagged only</option><option value="0">no flags</option></select>
   </div>
   <div class="panel scroll">
@@ -121,12 +129,27 @@ function trend(hist) {
   $('trend-note').textContent = pts.length === 1 ? 'Day 1. One point per night; the line fills in as the 02:00 WAT batch runs.' : 'One point per night, batch runs at 02:00 WAT.';
 }
 
-function flagsOf(r) { return [r.lp && 'LP pulled', r.ma && 'mint auth', r.fa && 'freeze auth'].filter(Boolean); }
+function median(a) { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+function registry(ix) {
+  const H = ix.headline, toks = ix.rows.filter((r) => r.cls === 'token' && r.reg != null);
+  const sec = $('regcmp').closest('.sec');
+  if (!H.regChecked || !toks.length) { sec.hidden = true; return; }
+  const yes = toks.filter((r) => r.reg), no = toks.filter((r) => !r.reg);
+  const a = median(yes.map((r) => r.share)), b = median(no.map((r) => r.share));
+  const top = Math.max(a ?? 0, b ?? 0) || 1;
+  const bar = (label, n, v) => `<div class="paper"><div class="ends"><span>${label} · ${n.toLocaleString('en-US')} coins</span><span class="hot">${pct(v)} sellable</span></div><div class="bar"><i style="width:${Math.max(1, (v ?? 0) / top * 100).toFixed(1)}%"></i></div></div>`;
+  $('regcmp').innerHTML = bar('in the registry', yes.length, a) + bar('not in the registry', no.length, b);
+  const x = a && b ? a / b : null;
+  $('reg-sub').textContent = `only ${(H.regListed / H.regChecked * 100).toFixed(0)}% of the coins here (${H.regListed.toLocaleString('en-US')} of ${H.regChecked.toLocaleString('en-US')}) are in the solana foundation's registry at tokens.xyz. the typical listed coin can sell ${x ? x.toFixed(1) + '× more' : 'more'} of its price tag than one that isn't.`;
+}
+
+function flagsOf(r) { return [r.adv && 'registry: ' + r.adv, r.lp && 'LP pulled', r.ma && 'mint auth', r.fa && 'freeze auth'].filter(Boolean); }
 
 function apply() {
-  const q = $('q').value.trim().toLowerCase(), g = $('grade').value, c = $('cls').value, f = $('flags').value;
+  const q = $('q').value.trim().toLowerCase(), g = $('grade').value, c = $('cls').value, f = $('flags').value, rg = $('reg').value;
   view = rows.filter((r) => (!g || r.g === g) && (!c || r.cls === c)
     && (!f || (f === '1') === (flagsOf(r).length > 0))
+    && (!rg || (rg === '1') === !!r.reg)
     && (!q || r.sym.toLowerCase().includes(q) || r.name.toLowerCase().includes(q) || r.mint.toLowerCase() === q));
   const val = (r) => key === 'i10' ? (r.imp[i10] ?? Infinity) : key === 'g' ? GO[r.g] : key === 'sym' ? r.sym.toLowerCase() : r[key];
   view.sort((a, b) => { const A = val(a), B = val(b); return (A < B ? -1 : A > B ? 1 : 0) * dir; });
@@ -139,7 +162,7 @@ function render() {
     const name = r.sym ? '$' + r.sym : r.mint.slice(0, 4) + '…' + r.mint.slice(-4);
     const w = Math.max(0, Math.min(100, r.share));
     return `<tr><td class="l rank">${start + i + 1}</td>
-      <td class="l tok"><a href="/t/${r.mint}">${esc(name)}</a>${r.cls !== 'token' ? `<span class="cls">${r.cls}</span>` : ''}</td>
+      <td class="l tok"><a href="/t/${r.mint}">${esc(name)}</a>${r.cls !== 'token' ? `<span class="cls">${r.cls}</span>` : ''}${r.reg ? `<span class="cls reg" title="in the solana foundation token registry${r.rg ? ', risk grade ' + r.rg : ''}">listed</span>` : ''}</td>
       <td><span class="g g${r.g}">${r.g}</span></td><td>${usd(r.cap)}</td><td class="hide-sm">${r.lb ? '≥ ' : ''}${usd(r.sell)}</td>
       <td><div class="share${r.share < 1 ? ' low' : ''}"><span class="m" aria-hidden="true"><i style="width:${w}%"></i></span><span class="v">${r.lb ? '≥' : ''}${pct(r.share)}</span></div></td><td class="hide-sm">${pct(r.imp[i10])}</td>
       <td class="l hide-sm">${flagsOf(r).map((f) => `<span class="flag">${f}</span>`).join('')}</td></tr>`;
@@ -152,12 +175,12 @@ function render() {
 document.querySelectorAll('th[data-k]').forEach((th) => th.addEventListener('click', () => {
   const k = th.dataset.k; dir = k === key ? -dir : (k === 'sym' || k === 'g' || k === 'i10' ? 1 : -1); key = k; apply();
 }));
-['q', 'grade', 'cls', 'flags'].forEach((id) => $(id).addEventListener('input', apply));
+['q', 'grade', 'cls', 'flags', 'reg'].forEach((id) => $(id).addEventListener('input', apply));
 $('prev').onclick = () => { page--; render(); };
 $('next').onclick = () => { page++; render(); };
 
 Promise.all([fetch('/data/rankings.json').then((r) => r.json()), fetch('/data/history.json').then((r) => r.json())])
-  .then(([ix, hist]) => { rows = ix.rows; i10 = Math.max(0, ix.sizes.indexOf(10000)); headline(ix); trend(hist); apply(); })
+  .then(([ix, hist]) => { rows = ix.rows; i10 = Math.max(0, ix.sizes.indexOf(10000)); headline(ix); trend(hist); registry(ix); apply(); })
   .catch(() => { $('h-sub').textContent = 'could not load tonight’s snapshot, refresh to retry.'; });
 </script>
 <script>(function(){var b=document.getElementById("theme-t"),d=document.documentElement,m=document.querySelector('meta[name="theme-color"]');function s(t){d.dataset.theme=t;b.setAttribute("aria-label",t==="dark"?"switch to light mode":"switch to dark mode");b.setAttribute("aria-pressed",t==="dark");if(m)m.setAttribute("content",t==="dark"?"#0b0b0a":"#fafaf9")}s(d.dataset.theme);b.addEventListener("click",function(){var t=d.dataset.theme==="dark"?"light":"dark";s(t);try{localStorage.setItem("theme",t)}catch(e){}})})()</script>

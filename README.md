@@ -11,7 +11,7 @@ Every night it measures up to 2,000 active Solana tokens. For each one it works 
 - **Methodology** (`/methodology`): the method, a red-team section and accuracy figures. The calibration is against onchain pool reserves. The backtest covers 3,222 real sells of $200 or more: median error 0.26pp on Raydium and 0.59pp on PumpSwap
 - **Grades A to D** show how far to trust a number. They are not a verdict on the token
 
-Quotes come from onchain constant-product pool reserves where they can, and from Jupiter's routed quote otherwise. Token data is [powered by CoinGecko](https://www.coingecko.com/en/api).
+Quotes come from onchain constant-product pool reserves where they can, and from Jupiter's routed quote otherwise. Token data is [powered by CoinGecko](https://www.coingecko.com/en/api). Each night every coin is also checked against the Solana Foundation token registry ([tokens.xyz](https://www.tokens.xyz/)): registered or not, registry risk grade, and any live advisory. Tonight's split: 9% of coins are registered, and the typical registered coin can sell 5× more of its price tag.
 
 Companion app: [Bag Exit](https://bag-exit.vercel.app) scans a wallet and builds a staged sell plan from the same engine.
 

@@ -23,6 +23,9 @@ export type Row = {
   lp: boolean;          // LP removed in the last day
   ma: boolean;          // mint authority live
   fa: boolean;          // freeze authority live
+  reg?: 0 | 1;          // in the Solana Foundation token registry (tokens.xyz); absent = not checked
+  rg?: 'A' | 'B' | 'C'; // registry risk grade
+  adv?: 'caution' | 'compromised' | 'blocked'; // registry advisory
 };
 
 export type Headline = {
@@ -36,6 +39,8 @@ export type Headline = {
   medianHaircut10kPct: number;
   grades: Record<Grade, number>;
   lpRemoved: number;
+  regChecked?: number;  // tokens (cls token) checked against the registry
+  regListed?: number;   // of those, how many are registered
 };
 
 export type Index = { version: number; label: string; maxImpactPct: number; sizes: number[]; headline: Headline; rows: Row[] };
