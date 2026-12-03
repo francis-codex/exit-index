@@ -8,7 +8,7 @@ import { load, isMint, usd, pct, label } from '../lib/data.ts';
 const FONT = readFileSync(new URL('../assets/Geist-Regular.ttf', import.meta.url));
 const SERIF = readFileSync(new URL('../assets/InstrumentSerif-Regular.ttf', import.meta.url));
 const h = (type: string, style: Record<string, unknown>, children?: unknown) => ({ type, props: { style, children } });
-const HOT = '#ff5a36';
+const HOT = '#ea4a1f';
 
 export function cardText(mint: string | null) {
   const { index, byMint } = load();
@@ -35,21 +35,21 @@ export async function renderCard(mint: string | null): Promise<Buffer> {
   const c = cardText(mint);
   const w = Math.max(0.3, Math.min(100, c.share));
   const tree = h('div', { width: 1200, height: 630, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
-    background: '#0e0d0b', color: '#ece8e1', padding: '60px 72px', fontFamily: 'Geist', fontSize: 26 }, [
-    h('div', { display: 'flex', justifyContent: 'space-between', color: '#9a948a', fontSize: 24, borderBottom: '1px solid #2a2823', paddingBottom: 18 }, [
-      h('div', { display: 'flex', fontFamily: 'Serif', fontSize: 38, color: '#ece8e1' }, ['exit-value ', h('span', { color: HOT, marginLeft: 10 }, 'index')]),
+    background: '#fafaf9', color: '#0c0c0b', padding: '60px 72px', fontFamily: 'Geist', fontSize: 26 }, [
+    h('div', { display: 'flex', justifyContent: 'space-between', color: '#62615d', fontSize: 24, borderBottom: '1px solid #e7e6e4', paddingBottom: 18 }, [
+      h('div', { display: 'flex', fontFamily: 'Geist', fontSize: 36, letterSpacing: '-0.03em', color: '#0c0c0b' }, ['exit-value ', h('span', { color: HOT, marginLeft: 10 }, 'index')]),
       h('div', { display: 'flex' }, c.top.split(' · ').pop()),
     ]),
     h('div', { display: 'flex', flexDirection: 'column' }, [
-      h('div', { display: 'flex', color: '#9a948a', fontSize: 26, textTransform: 'uppercase', letterSpacing: '0.06em' }, c.eyebrow),
+      h('div', { display: 'flex', color: '#62615d', fontSize: 26, textTransform: 'uppercase', letterSpacing: '0.06em' }, c.eyebrow),
       h('div', { display: 'flex', alignItems: 'flex-end' }, [
-        h('div', { display: 'flex', fontFamily: 'Serif', fontSize: 210, lineHeight: 1, letterSpacing: '-0.04em', color: HOT }, c.fig),
-        h('div', { display: 'flex', fontFamily: 'Serif', fontSize: 50, lineHeight: 1.1, marginLeft: 36, marginBottom: 34, maxWidth: 560 }, c.big),
+        h('div', { display: 'flex', fontFamily: 'Geist', fontSize: 200, lineHeight: 1, letterSpacing: '-0.06em', color: HOT }, c.fig),
+        h('div', { display: 'flex', fontFamily: 'Geist', fontSize: 44, lineHeight: 1.15, letterSpacing: '-0.03em', marginLeft: 36, marginBottom: 34, maxWidth: 560 }, c.big),
       ]),
-      h('div', { display: 'flex', width: 1056, height: 26, border: '1px solid #3a3730', marginTop: 18 }, [h('div', { display: 'flex', width: `${w}%`, height: '100%', background: HOT })]),
-      h('div', { display: 'flex', marginTop: 16, fontSize: 26, color: '#9a948a' }, c.sub),
+      h('div', { display: 'flex', width: 1056, height: 26, border: '1px solid #d6d5d2', marginTop: 18 }, [h('div', { display: 'flex', width: `${w}%`, height: '100%', background: HOT })]),
+      h('div', { display: 'flex', marginTop: 16, fontSize: 26, color: '#62615d' }, c.sub),
     ]),
-    h('div', { display: 'flex', color: '#615c53', fontSize: 22 }, 'exit-value index · powered by coingecko · quotes: jupiter'),
+    h('div', { display: 'flex', color: '#9b9a96', fontSize: 22 }, 'exit-value index · powered by coingecko · quotes: jupiter'),
   ]);
   const svg = await satori(tree as any, { width: 1200, height: 630, fonts: [{ name: 'Geist', data: FONT, weight: 400, style: 'normal' }, { name: 'Serif', data: SERIF, weight: 400, style: 'normal' }] });
   return Buffer.from(new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } }).render().asPng());
