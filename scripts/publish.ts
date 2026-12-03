@@ -12,6 +12,9 @@ const read = (p: string) => JSON.parse(readFileSync(join(LT, p), 'utf8'));
 
 const index = slimIndex(read('data/index/latest.json'));
 if (!index.rows.length || !index.headline?.date) throw new Error('latest.json has no rows or headline, refusing to publish');
+// Stale guard: a failed batch leaves yesterday's file; never redeploy it as today's.
+const today = new Date().toISOString().slice(0, 10);
+if (process.argv.includes('--require-today') && index.headline.date !== today) throw new Error(`latest.json is ${index.headline.date}, not ${today}: batch did not finish, refusing to publish`);
 
 const history = (read('data/index/history.json') as any[]).slice(-30).map((h) => ({
   date: h.date,
@@ -38,4 +41,7 @@ writeFileSync(join(root, 'public/data/history.json'), JSON.stringify(history));
 writeFileSync(join(root, 'public/data/accuracy.json'), JSON.stringify(accuracy));
 console.log(`published ${index.headline.date}: ${index.rows.length} rows, ${(out.length / 1024).toFixed(0)} KB, ${history.length} days`);
 
-if (process.argv.includes('--deploy')) execFileSync('vercel', ['--prod', '--yes'], { cwd: root, stdio: 'inherit' });
+// launchd has no shell PATH: run the vercel CLI with this node binary by absolute path.
+const VERCEL = process.env.VERCEL_BIN ?? join(homedir(), '.nvm/versions/node/v24.4.1/bin/vercel');
+const SCOPE = process.env.VERCEL_SCOPE ?? 'team_uWQHFQIRAnPbmC2mgEIIS3hz';
+if (process.argv.includes('--deploy')) execFileSync(process.execPath, [VERCEL, '--prod', '--yes', '--scope', SCOPE], { cwd: root, stdio: 'inherit' });
