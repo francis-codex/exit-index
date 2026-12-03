@@ -6,14 +6,18 @@
 <title>methodology · exit-value index</title>
 <meta name="description" content="How the Exit-Value Index measures what Solana long-tail tokens actually sell for, where it can be wrong, and how accurate it is.">
 <meta property="og:image" content="https://exit-index-chi.vercel.app/api/card">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <main>
-<nav><a class="brand" href="/">exit-value index</a><a href="/#rankings">rankings</a><a href="/methodology">methodology</a><a href="#accuracy">accuracy</a></nav>
+<nav><a class="brand" href="/">exit-value <i>index</i></a><span class="tag">solana · nightly</span><a href="/#rankings">rankings</a><a href="/methodology">methodology</a><a href="/methodology#accuracy">accuracy</a></nav>
 
-<h1>methodology</h1>
-<p class="sub">One question per token, every night: if you sold right now, how much of its listed value could you actually get out before the price moves 5%?</p>
+<section class="hero" style="display:block;padding-bottom:20px"><p class="eyebrow"><span class="dot"></span>methodology</p>
+<h1 style="font-size:clamp(40px,6vw,72px);max-width:16ch">how we measure what a token really sells for</h1>
+<p class="sub" style="font-size:17px">One question per token, every night: if you sold right now, how much of its listed value could you actually get out before the price moves 5%?</p></section>
+<div class="prose">
 
 <h2>universe</h2>
 <p>Solana DEX pools come from CoinGecko's on-chain pool data, ranked by reserve. We drop the junk first: fully diluted value over $100B, reserve more than twice the token's FDV, or fewer than 24 trades in the last 24 hours. That leaves about 4,000 active tokens; the index takes the 2,000 with the deepest reserve. Stablecoins and liquid staking tokens are measured and shown, but kept out of the headline numbers.</p>
@@ -68,6 +72,7 @@
 <h2>data</h2>
 <p>Pool lists, pool trades, token metadata and holder concentration come from the <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a>. Reserves come from Solana RPC. Routed quotes come from Jupiter. The site only publishes what's derived from them, refreshed every night.</p>
 
+</div>
 <footer><span>Powered by <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko</a></span><span>quotes: Jupiter</span><a href="https://bag-exit.vercel.app" rel="noopener">Bag Exit</a><span>not financial advice</span></footer>
 </main>
 <script>

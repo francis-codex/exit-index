@@ -3,11 +3,12 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { readFileSync } from 'node:fs';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
-import { load, isMint, usd, pct, label, type Grade } from '../lib/data.ts';
+import { load, isMint, usd, pct, label } from '../lib/data.ts';
 
 const FONT = readFileSync(new URL('../assets/Geist-Regular.ttf', import.meta.url));
+const SERIF = readFileSync(new URL('../assets/InstrumentSerif-Regular.ttf', import.meta.url));
 const h = (type: string, style: Record<string, unknown>, children?: unknown) => ({ type, props: { style, children } });
-export const GRADE_COLOR: Record<Grade, string> = { A: '#3ecf8e', B: '#9b8cff', C: '#f5b942', D: '#f2555a' };
+const HOT = '#ff5a36';
 
 export function cardText(mint: string | null) {
   const { index, byMint } = load();
@@ -15,31 +16,42 @@ export function cardText(mint: string | null) {
   const H = index.headline;
   if (!r) return {
     top: `exit-value index · ${H.date}`,
-    big: `the median solana long-tail token: only ${pct(H.medianSellableSharePct)} of its listed value sells at ${index.maxImpactPct}% slippage`,
-    sub: `${usd(H.sellableUsd)} sellable of ${usd(H.capUsd)} listed, ${H.tokens.toLocaleString('en-US')} tokens`,
-    color: '#f2555a',
+    eyebrow: 'the median solana long-tail token',
+    fig: pct(H.medianSellableSharePct), share: H.medianSellableSharePct,
+    big: `of its listed value sells at ${index.maxImpactPct}% slippage`,
+    sub: `${usd(H.sellableUsd)} sellable of ${usd(H.capUsd)} listed · ${H.tokens.toLocaleString('en-US')} tokens`,
   };
   const i10 = r.imp[index.sizes.indexOf(10000)] ?? null;
   return {
-    top: `${label(r)} · confidence ${r.g} · ${H.date}`,
-    big: `${pct(r.share)} of its ${usd(r.cap)} listed value sells at ${index.maxImpactPct}% slippage`,
+    top: `exit-value index · ${H.date}`,
+    eyebrow: `${label(r)} · confidence ${r.g}`,
+    fig: (r.lb ? '≥' : '') + pct(r.share), share: r.share,
+    big: `of its ${usd(r.cap)} listed value sells at ${index.maxImpactPct}% slippage`,
     sub: `${r.lb ? 'at least ' : ''}${usd(r.sell)} sellable · a $10k sell loses ${pct(i10)}`,
-    color: GRADE_COLOR[r.g],
   };
 }
 
 export async function renderCard(mint: string | null): Promise<Buffer> {
   const c = cardText(mint);
+  const w = Math.max(0.3, Math.min(100, c.share));
   const tree = h('div', { width: 1200, height: 630, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
-    background: '#0b0c0e', color: '#e8e9ec', padding: '72px 80px', fontSize: 32 }, [
-    h('div', { display: 'flex', color: '#8b909a', fontSize: 34 }, c.top),
-    h('div', { display: 'flex', flexDirection: 'column' }, [
-      h('div', { display: 'flex', fontSize: 64, letterSpacing: '-0.02em', lineHeight: 1.12 }, c.big),
-      h('div', { display: 'flex', marginTop: 28, fontSize: 42, color: c.color }, c.sub),
+    background: '#0e0d0b', color: '#ece8e1', padding: '60px 72px', fontFamily: 'Geist', fontSize: 26 }, [
+    h('div', { display: 'flex', justifyContent: 'space-between', color: '#9a948a', fontSize: 24, borderBottom: '1px solid #2a2823', paddingBottom: 18 }, [
+      h('div', { display: 'flex', fontFamily: 'Serif', fontSize: 38, color: '#ece8e1' }, ['exit-value ', h('span', { color: HOT, marginLeft: 10 }, 'index')]),
+      h('div', { display: 'flex' }, c.top.split(' · ').pop()),
     ]),
-    h('div', { display: 'flex', color: '#8b909a', fontSize: 28 }, 'exit-value index · powered by coingecko · quotes: jupiter'),
+    h('div', { display: 'flex', flexDirection: 'column' }, [
+      h('div', { display: 'flex', color: '#9a948a', fontSize: 26, textTransform: 'uppercase', letterSpacing: '0.06em' }, c.eyebrow),
+      h('div', { display: 'flex', alignItems: 'flex-end' }, [
+        h('div', { display: 'flex', fontFamily: 'Serif', fontSize: 210, lineHeight: 1, letterSpacing: '-0.04em', color: HOT }, c.fig),
+        h('div', { display: 'flex', fontFamily: 'Serif', fontSize: 50, lineHeight: 1.1, marginLeft: 36, marginBottom: 34, maxWidth: 560 }, c.big),
+      ]),
+      h('div', { display: 'flex', width: 1056, height: 26, border: '1px solid #3a3730', marginTop: 18 }, [h('div', { display: 'flex', width: `${w}%`, height: '100%', background: HOT })]),
+      h('div', { display: 'flex', marginTop: 16, fontSize: 26, color: '#9a948a' }, c.sub),
+    ]),
+    h('div', { display: 'flex', color: '#615c53', fontSize: 22 }, 'exit-value index · powered by coingecko · quotes: jupiter'),
   ]);
-  const svg = await satori(tree as any, { width: 1200, height: 630, fonts: [{ name: 'Geist', data: FONT, weight: 400, style: 'normal' }] });
+  const svg = await satori(tree as any, { width: 1200, height: 630, fonts: [{ name: 'Geist', data: FONT, weight: 400, style: 'normal' }, { name: 'Serif', data: SERIF, weight: 400, style: 'normal' }] });
   return Buffer.from(new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } }).render().asPng());
 }
 

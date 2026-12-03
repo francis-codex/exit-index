@@ -11,45 +11,60 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://exit-index-chi.vercel.app/api/card">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <main>
-<nav><a class="brand" href="/">exit-value index</a><a href="#rankings">rankings</a><a href="/methodology">methodology</a><a href="/methodology#accuracy">accuracy</a></nav>
+<nav><a class="brand" href="/">exit-value <i>index</i></a><span class="tag">solana · nightly</span><a href="/#rankings">rankings</a><a href="/methodology">methodology</a><a href="/methodology#accuracy">accuracy</a></nav>
 
-<h1 id="headline">the median solana long-tail token: only <span class="big" id="h-share">…</span> of its listed value can actually be sold at <span id="h-max">5</span>% slippage.</h1>
-<p class="sub" id="h-sub">loading tonight's snapshot…</p>
+<section class="hero">
+  <div>
+    <p class="eyebrow"><span class="dot"></span>the median solana long-tail token · <span id="h-date">…</span></p>
+    <p class="fig" id="h-share">…</p>
+    <h1 class="lede" id="headline">of its listed value can actually be sold at <span id="h-max">5</span>% slippage.</h1>
+    <p class="sub" id="h-sub">loading tonight's snapshot…</p>
+  </div>
+  <figure class="wf" aria-hidden="true"><div class="waffle" id="waffle"></div><figcaption><span>1 square = 1% of listed value</span><span class="hot">■ sellable</span></figcaption></figure>
+</section>
 
-<div class="stats">
-  <div class="stat"><b id="s-sell">…</b><span id="s-sell-l">sellable at 5% impact</span></div>
-  <div class="stat"><b id="s-cap">…</b><span>listed value</span></div>
-  <div class="stat"><b id="s-cut">…</b><span>median loss on a $10k sell</span></div>
-  <div class="stat"><b id="s-grades">…</b><span>grades A / B / C / D</span></div>
+<div class="strip">
+  <div><b id="s-sell">…</b><span id="s-sell-l">sellable at 5% impact</span></div>
+  <div><b id="s-cap">…</b><span>listed value</span></div>
+  <div><b id="s-cut">…</b><span>median loss, $10k sell</span></div>
+  <div><b id="s-grades">…</b><span>grades A / B / C / D</span></div>
 </div>
 
-<h2>trend, last 30 nights</h2>
-<div class="panel trend"><div id="trend"></div><p class="dim" id="trend-note" style="margin:8px 0 0;font-size:13px"></p></div>
+<section class="sec">
+  <div class="label"><span>01 · trend</span><span id="trend-n"></span></div>
+  <h2>median share sellable, night by night</h2>
+  <div class="trend"><div id="trend"></div><p class="note" id="trend-note" style="margin-top:10px"></p></div>
+</section>
 
-<h2 id="rankings">rankings</h2>
-<p class="dim" style="margin-top:0">Listed value is price × supply. Sellable is the most you can sell in one go before the price moves 5%. Click a column to sort, a token for its page and share card.</p>
-<div class="controls">
-  <input id="q" placeholder="search symbol, name or mint" autocomplete="off">
-  <select id="grade"><option value="">all grades</option><option>A</option><option>B</option><option>C</option><option>D</option></select>
-  <select id="cls"><option value="token">long-tail tokens</option><option value="">incl. stables + LSTs</option></select>
-  <select id="flags"><option value="">any flags</option><option value="1">flagged only</option><option value="0">no flags</option></select>
-</div>
-<div class="panel scroll">
-<table>
-  <thead><tr>
-    <th class="l">#</th><th class="l" data-k="sym">token</th><th data-k="g" title="confidence in the number, not token quality">grade</th><th data-k="cap">listed</th><th data-k="sell">sellable at 5%</th>
-    <th data-k="share">share sellable</th><th data-k="i10" class="hide-sm">$10k loss</th><th class="l hide-sm">flags</th>
-  </tr></thead>
-  <tbody id="rows"></tbody>
-</table>
-</div>
-<div class="pager"><span id="count"></span><button id="prev">←</button><button id="next">→</button></div>
+<section class="sec" id="rankings">
+  <div class="label"><span>02 · rankings</span><span id="rk-n"></span></div>
+  <h2>every token, paper value against real exit</h2>
+  <p class="note">Listed value is price × supply. Sellable is the most you can sell in one go before the price moves 5%. The bar is the listed value; the orange sliver is the part you could get out. Click a column to sort, a token for its page and share card.</p>
+  <div class="controls">
+    <input id="q" placeholder="search symbol, name or mint" autocomplete="off">
+    <select id="grade"><option value="">all grades</option><option>A</option><option>B</option><option>C</option><option>D</option></select>
+    <select id="cls"><option value="token">long-tail tokens</option><option value="">incl. stables + LSTs</option></select>
+    <select id="flags"><option value="">any flags</option><option value="1">flagged only</option><option value="0">no flags</option></select>
+  </div>
+  <div class="panel scroll">
+  <table>
+    <thead><tr>
+      <th class="l">#</th><th class="l" data-k="sym">token</th><th data-k="g" title="confidence in the number, not token quality">grade</th><th data-k="cap">listed</th><th data-k="sell" class="hide-sm">sellable at 5%</th>
+      <th data-k="share">share sellable</th><th data-k="i10" class="hide-sm">$10k loss</th><th class="l hide-sm">flags</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  </div>
+  <div class="pager"><span id="count"></span><button id="prev" aria-label="previous page">←</button><button id="next" aria-label="next page">→</button></div>
+</section>
 
-<footer><span>Powered by <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko</a></span><span>quotes: Jupiter</span><a href="https://bag-exit.vercel.app" rel="noopener">check your own bag: Bag Exit</a><span>not financial advice</span></footer>
+<footer><span>Powered by <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko</a></span><span>quotes: Jupiter</span><a href="https://bag-exit.vercel.app" rel="noopener">check your own bag on Bag Exit →</a><span>not financial advice</span></footer>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -67,14 +82,19 @@ const PER = 50, GO = { A: 0, B: 1, C: 2, D: 3 };
 
 function headline(ix) {
   const H = ix.headline;
-  $('h-share').textContent = pct(H.medianSellableSharePct);
+  const sh = H.medianSellableSharePct, sp = pct(sh);
+  $('h-share').innerHTML = esc(sp.replace('%', '')) + '<small>%</small>';
+  $('h-date').textContent = 'snapshot ' + H.date;
+  $('waffle').innerHTML = Array.from({ length: 100 }, (_, i) => { const f = Math.max(0, Math.min(1, sh - i));
+    return `<i style="--i:${i};--f:${(f * 100).toFixed(1)}%"${f > 0 ? ' class="on"' : ''}></i>`; }).join('');
+  $('rk-n').textContent = H.tokens.toLocaleString('en-US') + ' tokens';
   $('h-max').textContent = ix.maxImpactPct;
-  $('h-sub').textContent = `${usd(H.sellableUsd)} of ${usd(H.capUsd)} listed value is sellable across ${H.tokens.toLocaleString('en-US')} tokens. ${H.unsellablePct.toFixed(1)}% of it is on paper only. Snapshot ${H.date}.`;
+  $('h-sub').textContent = `${usd(H.sellableUsd)} of ${usd(H.capUsd)} listed value is sellable across ${H.tokens.toLocaleString('en-US')} tokens. ${H.unsellablePct.toFixed(1)}% of it exists on paper only.`;
   $('s-sell').textContent = usd(H.sellableUsd);
   $('s-sell-l').textContent = `sellable at ${ix.maxImpactPct}% impact`;
   $('s-cap').textContent = usd(H.capUsd);
   $('s-cut').textContent = pct(H.medianHaircut10kPct);
-  $('s-grades').textContent = ['A', 'B', 'C', 'D'].map((g) => H.grades[g]).join(' / ');
+  $('s-grades').textContent = ['A', 'B', 'C', 'D'].map((g) => H.grades[g]).join('/');
 }
 
 function trend(hist) {
@@ -84,11 +104,12 @@ function trend(hist) {
   const x = (i) => pts.length === 1 ? W / 2 : P + (i * (W - 2 * P)) / (pts.length - 1);
   const y = (v) => Hh - P + 6 - (v / max) * (Hh - 2 * P);
   const line = pts.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
-  const grid = [0, max / 2, max].map((v) => `<line x1="${P}" x2="${W - P}" y1="${y(v)}" y2="${y(v)}" stroke="#23262d"/><text x="${P - 6}" y="${y(v) + 4}" fill="#8b909a" font-size="12" text-anchor="end">${v.toFixed(1)}%</text>`).join('');
-  const dots = pts.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="#f2555a"><title>${hist[i].date}: ${pct(v)}</title></circle>`).join('');
-  const labels = [0, pts.length - 1].filter((v, i, a) => a.indexOf(v) === i).map((i) => `<text x="${x(i)}" y="${Hh - 6}" fill="#8b909a" font-size="12" text-anchor="middle">${hist[i].date}</text>`).join('');
-  $('trend').innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="median share of listed value sellable at 5%, by night">${grid}<path d="${line}" fill="none" stroke="#f2555a" stroke-width="2"/>${dots}${labels}</svg>`;
-  $('trend-note').textContent = `median share of listed value sellable at 5%, one point per night. ${pts.length === 1 ? 'Day 1: the line fills in as the nightly batch runs.' : pts.length + ' nights.'}`;
+  const grid = [0, max / 2, max].map((v) => `<line x1="${P}" x2="${W - P}" y1="${y(v)}" y2="${y(v)}" stroke="#2a2823"/><text x="${P - 6}" y="${y(v) + 4}" fill="#615c53" font-family="Geist Mono, monospace" font-size="12" text-anchor="end">${v.toFixed(1)}%</text>`).join('');
+  const dots = pts.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="#ff5a36"><title>${hist[i].date}: ${pct(v)}</title></circle>`).join('');
+  const labels = [0, pts.length - 1].filter((v, i, a) => a.indexOf(v) === i).map((i) => `<text x="${x(i)}" y="${Hh - 6}" fill="#615c53" font-family="Geist Mono, monospace" font-size="12" text-anchor="middle">${hist[i].date}</text>`).join('');
+  $('trend').innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="median share of listed value sellable at 5%, by night">${grid}<path d="${line}" fill="none" stroke="#ff5a36" stroke-width="2"/>${dots}${labels}</svg>`;
+  $('trend-n').textContent = pts.length + (pts.length === 1 ? ' night' : ' nights');
+  $('trend-note').textContent = pts.length === 1 ? 'Day 1. One point per night; the line fills in as the 02:00 WAT batch runs.' : 'One point per night, batch runs at 02:00 WAT.';
 }
 
 function flagsOf(r) { return [r.lp && 'LP pulled', r.ma && 'mint auth', r.fa && 'freeze auth'].filter(Boolean); }
@@ -107,15 +128,16 @@ function render() {
   const start = page * PER, slice = view.slice(start, start + PER);
   $('rows').innerHTML = slice.map((r, i) => {
     const name = r.sym ? '$' + r.sym : r.mint.slice(0, 4) + '…' + r.mint.slice(-4);
-    return `<tr><td class="l dim">${start + i + 1}</td>
-      <td class="l"><a href="/t/${r.mint}">${esc(name)}</a>${r.cls !== 'token' ? ` <span class="dim">${r.cls}</span>` : ''}</td>
-      <td><span class="g g${r.g}">${r.g}</span></td><td>${usd(r.cap)}</td><td>${r.lb ? '≥ ' : ''}${usd(r.sell)}</td>
-      <td class="${r.share < 1 ? 'big' : ''}">${pct(r.share)}</td><td class="hide-sm">${pct(r.imp[i10])}</td>
+    const w = Math.max(0, Math.min(100, r.share));
+    return `<tr><td class="l rank">${start + i + 1}</td>
+      <td class="l tok"><a href="/t/${r.mint}">${esc(name)}</a>${r.cls !== 'token' ? `<span class="cls">${r.cls}</span>` : ''}</td>
+      <td><span class="g g${r.g}">${r.g}</span></td><td>${usd(r.cap)}</td><td class="hide-sm">${r.lb ? '≥ ' : ''}${usd(r.sell)}</td>
+      <td><div class="share${r.share < 1 ? ' low' : ''}"><span class="m" aria-hidden="true"><i style="width:${w}%"></i></span><span class="v">${r.lb ? '≥' : ''}${pct(r.share)}</span></div></td><td class="hide-sm">${pct(r.imp[i10])}</td>
       <td class="l hide-sm">${flagsOf(r).map((f) => `<span class="flag">${f}</span>`).join('')}</td></tr>`;
   }).join('') || '<tr><td colspan="8" class="l dim">no tokens match</td></tr>';
   $('count').textContent = view.length ? `${start + 1}–${Math.min(start + PER, view.length)} of ${view.length.toLocaleString('en-US')}` : '';
   $('prev').disabled = page === 0; $('next').disabled = start + PER >= view.length;
-  document.querySelectorAll('th[data-k]').forEach((th) => th.classList.toggle('on', th.dataset.k === key));
+  document.querySelectorAll('th[data-k]').forEach((th) => { th.classList.toggle('on', th.dataset.k === key); th.classList.toggle('up', th.dataset.k === key && dir === 1); });
 }
 
 document.querySelectorAll('th[data-k]').forEach((th) => th.addEventListener('click', () => {

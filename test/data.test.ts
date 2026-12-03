@@ -49,8 +49,8 @@ test('token page renders and escapes', () => {
 
 test('card renders a png, generic and per token', async () => {
   const { index } = load();
-  assert.match(cardText(null).big, /median/);
-  assert.match(cardText(index.rows[0].mint).top, /confidence/);
+  assert.match(cardText(null).eyebrow, /median/);
+  assert.match(cardText(index.rows[0].mint).eyebrow, /confidence/);
   const png = await renderCard(index.rows[0].mint);
   assert.deepEqual([...png.subarray(1, 4)], [0x50, 0x4e, 0x47]);
 });
