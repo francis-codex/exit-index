@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>exit-value index: what solana long-tail tokens actually sell for</title>
-<meta name="description" content="every night, 2,000 solana long-tail tokens: how much of each one's listed value can actually be sold at 5% slippage.">
+<title>exit-value index: how much small solana coins can really be sold for</title>
+<meta name="description" content="every night we check about 2,000 small solana coins and show how much of each one's price could really be cashed out.">
 <meta property="og:title" content="exit-value index">
-<meta property="og:description" content="how much of each Solana long-tail token's listed value can actually be sold at 5% slippage. Updated nightly.">
+<meta property="og:description" content="how much of each small solana coin's price could really be cashed out. updated every night.">
 <meta property="og:image" content="https://exit-index-chi.vercel.app/api/card">
 <meta property="og:type" content="website"><meta property="og:url" content="https://exit-index-chi.vercel.app/"><link rel="canonical" href="https://exit-index-chi.vercel.app/">
 <meta name="twitter:card" content="summary_large_image">
@@ -25,14 +25,19 @@
 
 <section class="hero">
   <div>
-    <p class="eyebrow"><span class="dot"></span>the median solana long-tail token · <span id="h-date">…</span></p>
+    <p class="eyebrow"><span class="dot"></span>the typical small solana coin · <span id="h-date">…</span></p>
     <p class="fig" id="h-share">…</p>
-    <h1 class="lede" id="headline">of its listed value can actually be sold at <span id="h-max">5</span>% slippage.</h1>
+    <h1 class="lede" id="headline">of its price tag could actually be cashed out before the price drops <span id="h-max">5</span>%.</h1>
     <p class="sub" id="h-sub">loading tonight's snapshot…</p>
   </div>
   <figure class="wf" aria-hidden="true"><div class="waffle" id="waffle"></div><figcaption><span>1 square = 1% of listed value</span><span class="hot">■ sellable</span></figcaption></figure>
 </section>
 
+<ol class="plain" aria-label="what this is">
+  <li><b>what is this?</b><span>a coin's price says what it's worth. but if too few people are buying, selling pushes the price down fast. we measure how much you could really sell.</span></li>
+  <li><b>how we check</b><span>every night we test about 2,000 small solana coins against real trading pools and record how much can be sold before the price falls 5%.</span></li>
+  <li><b>how to read it</b><span>higher % = easier to sell. low % = mostly paper value. grades a to d show how sure we are about each number.</span></li>
+</ol>
 <div class="strip">
   <div><b id="s-sell">…</b><span id="s-sell-l">sellable at 5% impact</span></div>
   <div><b id="s-cap">…</b><span>listed value</span></div>
@@ -93,7 +98,7 @@ function headline(ix) {
     return `<i style="--i:${i};--f:${(f * 100).toFixed(1)}%"${f > 0 ? ' class="on"' : ''}></i>`; }).join('');
   $('rk-n').textContent = H.tokens.toLocaleString('en-US') + ' tokens';
   $('h-max').textContent = ix.maxImpactPct;
-  $('h-sub').textContent = `${usd(H.sellableUsd)} of ${usd(H.capUsd)} listed value is sellable across ${H.tokens.toLocaleString('en-US')} tokens. ${H.unsellablePct.toFixed(1)}% of it exists on paper only.`;
+  $('h-sub').textContent = `across ${H.tokens.toLocaleString('en-US')} small solana coins worth ${usd(H.capUsd)} on paper, only ${usd(H.sellableUsd)} could really be sold today. the other ${H.unsellablePct.toFixed(1)}% is value you can see but not cash out.`;
   $('s-sell').textContent = usd(H.sellableUsd);
   $('s-sell-l').textContent = `sellable at ${ix.maxImpactPct}% impact`;
   $('s-cap').textContent = usd(H.capUsd);
