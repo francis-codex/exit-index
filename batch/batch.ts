@@ -8,6 +8,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync, readFileSync, writeFileSync, existsSync, renameSync } from 'node:fs';
 import { homedir } from 'node:os';
+import { lookup } from 'node:dns/promises';
 import { env } from '../engine/src/env.ts';
 import { accounts, isCpOwner, mintInfo, readPool, sellOnPool, toCp, type MintInfo } from '../engine/src/reserves.ts';
 import { quote, usdPrice, prewarmPrices } from '../engine/src/jupiter.ts';
@@ -236,7 +237,52 @@ async function main() {
   writeJson(`${OUT}/history.json`, hist.slice(-400));
   if (!process.env.LIMIT) writeJson(statePath, { at: Date.now(), reserves: Object.fromEntries(uni.map(u => [u.mint, u.reserveUsd])) });
 
-  console.log(JSON.stringify({ ...headline, errors: errs, rows: rows.length, cgCalls: calls, seconds: Math.round((Date.now() - t0) / 1000) }));
+  const summary = { ...headline, errors: errs, rows: rows.length, cgCalls: calls, seconds: Math.round((Date.now() - t0) / 1000) };
+  console.log(JSON.stringify(summary));
+  return summary;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main().catch(e => { console.error(e); process.exit(1); });
+// ---------- nightly wrapper: wait for network, retry, always ping the owner ----------
+const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
+async function waitForNetwork(host = 'pro-api.coingecko.com', tries = 30) {
+  for (let i = 0; i < tries; i++) {
+    try { await lookup(host); return true; } catch { await sleep(20_000); }
+  }
+  return false;
+}
+// Telegram DM via the WCKD bot (~/wckd/.env BOT_TOKEN, ~/wckd/state.json owner). Never throws.
+async function ping(text: string) {
+  try {
+    const home = homedir();
+    const e = Object.fromEntries(readFileSync(`${home}/wckd/.env`, 'utf8').split('\n')
+      .filter(l => l.includes('=')).map(l => [l.slice(0, l.indexOf('=')).trim(), l.slice(l.indexOf('=') + 1).trim()]));
+    const st = JSON.parse(readFileSync(`${home}/wckd/state.json`, 'utf8'));
+    const chat = st.owner || st.home;
+    if (!e.BOT_TOKEN || !chat) return;
+    await fetch(`https://api.telegram.org/bot${e.BOT_TOKEN}/sendMessage`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true }),
+    });
+  } catch { /* alerting must never break the batch */ }
+}
+const fmt = (n: number | null | undefined, d = 1) => n == null ? '?' : n.toFixed(d);
+async function nightly() {
+  const ATTEMPTS = Number(process.env.ATTEMPTS ?? 3);
+  let last: unknown;
+  for (let a = 1; a <= ATTEMPTS; a++) {
+    if (!(await waitForNetwork())) { last = new Error('no network for 10 min'); continue; }
+    try {
+      const s = await main();
+      await ping(`exit-index nightly OK ${s.date}${a > 1 ? ` (attempt ${a})` : ''}\n${s.tokens} tokens, median sellable ${fmt(s.medianSellableSharePct, 2)}%, unsellable ${fmt(s.unsellablePct, 2)}%, ${s.seconds}s, ${s.cgCalls} cg calls`);
+      return;
+    } catch (e) {
+      last = e; console.error(`attempt ${a} failed`, e);
+      if (a < ATTEMPTS) await sleep(5 * 60_000);
+    }
+  }
+  const msg = String((last as any)?.cause?.message ?? (last as Error)?.message ?? last).slice(0, 300);
+  await ping(`exit-index nightly FAILED after ${ATTEMPTS} attempts: ${msg}\nrerun: launchctl kickstart -k gui/$(id -u)/xyz.seedless.exit-index`);
+  process.exit(1);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) nightly();
