@@ -14,7 +14,7 @@ Every night it measures up to 2,000 active Solana tokens. For each one it works 
 
 - **Rankings**: sortable and filterable, with a sellable sliver bar for every token
 - **Token pages** (`/t/<mint>`): listed value against real exit value, impact at $1k / $10k / $100k, and a shareable OG card
-- **Methodology** (`/methodology`): the method, a red-team section and accuracy figures. The calibration is against onchain pool reserves. The backtest covers 3,222 real sells of $200 or more: median error 0.26pp on Raydium and 0.59pp on PumpSwap
+- **Methodology** (`/methodology`): the method, a red-team section and accuracy figures. The calibration is against onchain pool reserves. The backtest re-runs every night on every real sell of $200 or more collected so far, each predicted from reserves snapshotted at most 15 minutes before it. On 14 Dec: 66,745 sells, median error 0.25pp on Raydium and 0.66pp on PumpSwap
 - **Grades A to D** show how far to trust a number. They are not a verdict on the token
 
 Token universe, pools, listed values and trades are [powered by CoinGecko](https://www.coingecko.com/en/api). Exit quotes come from onchain constant-product pool reserves where they can, and from Jupiter's routed quote otherwise. Each night every coin is also checked against the Solana Foundation token registry ([tokens.xyz](https://www.tokens.xyz/)): registered or not, registry risk grade, and any live advisory. Tonight's split: 9% of coins are registered, and the typical registered coin can sell 5× more of its price tag.

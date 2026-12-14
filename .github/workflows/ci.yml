@@ -1,0 +1,18 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  test-and-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      # Calibration gate: fails if any pool type's median error regressed >0.5pp vs baseline,
+      # or a constant-product type's median passes 2%.
+      - run: node engine/calib/gate.ts
