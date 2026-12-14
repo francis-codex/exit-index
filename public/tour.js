@@ -1,24 +1,14 @@
-/* site tour: runs on every page load, one card per part of the page. skip closes it, next moves on, [data-tour] links replay it */
+/* site tour: runs on every page load, one card per key part of the page. skip closes it, next moves on, [data-tour] links replay it */
 (function () {
   var STEPS = [
     { el: '.hero', t: 'the exit-value index',
-      b: "every night we test about 2,000 small solana coins against real trading pools. this big % is tonight's answer: how much of a typical coin's price tag could actually be cashed out before the price drops 5%. each square is 1% of listed value." },
-    { el: '.strip', t: 'tonight in four numbers',
-      b: 'how much is sellable across every coin, their total listed value, the median loss on a $10k sell, and how many coins got each grade a to d.' },
+      b: "every night we test about 2,000 small solana coins against real trading pools. this % is how much of a typical coin's price tag could actually be cashed out before the price drops 5%." },
     { el: function () { var t = document.getElementById('trend'); return t && t.closest('section'); }, t: 'night by night',
-      b: "the trend tracks the median share sellable every night, so you can see if it's getting easier or harder to get out." },
-    { el: '#rankings', t: 'the registry check',
-      b: "the solana foundation keeps a list of known coins at tokens.xyz. this compares coins on that list with coins that aren't on it." },
-    { el: '.controls', t: 'find any coin',
-      b: 'search by symbol, name or mint, then filter by grade, coin type, registry status or flags.' },
-    { el: '.panel.scroll', t: 'paper value vs real exit',
-      b: "every coin ranked. the bar is listed value, the orange sliver is what you could get out. tap a column to sort, tap a coin for its own page and share card." },
-    { el: '.pager', t: 'more pages, every source',
-      b: "page through the full list here. just below, open sources to see every live call behind tonight's snapshot." },
+      b: "the trend shows if it's getting easier or harder to get out, one point per night." },
+    { el: function () { var q = document.getElementById('q'); return q && q.closest('section'); }, t: 'every coin, ranked',
+      b: 'search or filter any coin and see its paper value against what you could really sell. tap a coin for its own page and share card.' },
     { el: 'nav a[href="/methodology"]', t: "how it's measured",
-      b: 'methodology explains the maths. accuracy shows how close our pool simulation lands to live jupiter quotes.' },
-    { el: '#theme-t', t: 'make it yours',
-      b: "switch light or dark here, and tap 'tour' any time to see this again. not financial advice." }
+      b: 'methodology explains the maths. accuracy shows how close our numbers land to live jupiter quotes.' }
   ];
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var css =
