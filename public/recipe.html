@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>how much of a solana token can you actually sell? · recipe</title>
-<meta name="description" content="Pool reserves understate how much of a Solana token you can sell by up to 6x. A CoinGecko API recipe: find the pools, then measure the sale with real quotes. Runs with no API key.">
-<meta property="og:type" content="article"><meta property="og:title" content="how much of a solana token can you actually sell?"><meta property="og:description" content="pool reserves understate how much of a solana token you can sell by up to 6x. a coingecko api recipe: find the pools, then measure the sale with real quotes. runs with no api key."><meta property="og:url" content="https://exit-index.seedlesslabs.xyz/recipe"><link rel="canonical" href="https://exit-index.seedlesslabs.xyz/recipe"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://exit-index.seedlesslabs.xyz/api/card"><meta property="og:image" content="https://exit-index.seedlesslabs.xyz/api/card">
+<meta name="description" content="Pool reserves understate how much of a Solana token you can sell by 3x to 5x on BONK today. A CoinGecko API recipe: find the pools, then measure the sale with real quotes. Runs with no API key.">
+<meta property="og:type" content="article"><meta property="og:title" content="how much of a solana token can you actually sell?"><meta property="og:description" content="pool reserves understate how much of a solana token you can sell by 3x to 5x on BONK today. a coingecko api recipe: find the pools, then measure the sale with real quotes. runs with no api key."><meta property="og:url" content="https://exit-index.seedlesslabs.xyz/recipe"><link rel="canonical" href="https://exit-index.seedlesslabs.xyz/recipe"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://exit-index.seedlesslabs.xyz/api/card"><meta property="og:image" content="https://exit-index.seedlesslabs.xyz/api/card">
 <script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem("theme")}catch(e){}if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t})()</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -29,7 +29,7 @@
 
 <section class="hero" style="display:block;padding-bottom:20px"><p class="eyebrow"><span class="dot"></span>coingecko api recipe</p>
 <h1 style="font-size:clamp(36px,5.5vw,64px);max-width:18ch">how much of a solana token can you actually sell?</h1>
-<p class="sub" style="font-size:17px">Pool reserves say how much money sits in a token's pools. A swap quote says how much of the token you can actually sell. On Solana the two differ by up to 6x.</p>
+<p class="sub" style="font-size:17px">Pool reserves say how much money sits in a token's pools. A swap quote says how much of the token you can actually sell. On BONK today the two differ by 3x to 5x.</p>
 <p class="byline">francis · seedless labs · 9 dec 2026 · <a href="https://github.com/seedless-labs/solana-exit-liquidity">code on github</a></p></section>
 <div class="prose">
 <p><strong>TL;DR</strong></p>
@@ -42,7 +42,7 @@
 <hr>
 <h2>Why Reserves Are the Wrong Number</h2>
 <p>The classic way to size an exit is constant-product math: if a pool holds <code>R</code> dollars, half of it is your token, and a sale that moves the price by <code>i</code> is about <code>R/2 × i/(1−i)</code>.</p>
-<p>That math is right for an old-style AMM pool. Most Solana liquidity no longer sits in those. Orca Whirlpools, Meteora DLMM and Raydium CLMM concentrate liquidity near the current price, and aggregators split one sale across many venues. Both make the real number differ from the reserve number, sometimes by 6x.</p>
+<p>That math is right for an old-style AMM pool. Most Solana liquidity no longer sits in those. Orca Whirlpools, Meteora DLMM and Raydium CLMM concentrate liquidity near the current price, and aggregators split one sale across many venues. Both make the real number differ from the reserve number, by 4.7x for a 2% sale of BONK on 14 Dec.</p>
 <p>So we use CoinGecko for what it does best (finding the token, price and pools across every Solana DEX), then measure the sale with a quote.</p>
 <hr>
 <h2>How to Measure Exit Liquidity With the CoinGecko API</h2>
