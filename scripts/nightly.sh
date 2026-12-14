@@ -24,9 +24,24 @@ for _ in $(seq 1 120); do
   sleep 120
 done
 
+# Re-run the backtest on every real sell collected so far (15-minute snapshot rule), so the published
+# accuracy figure grows with the data instead of being frozen.
+if "$NODE" "$HOME/longtail/engine/calib/backtest.ts" >> "$LOG" 2>&1; then
+  cp "$HOME/longtail/engine/calib/backtest.json" engine/calib/backtest.json
+else
+  echo "backtest failed, publishing the last good one" >> "$LOG"
+fi
+
 if "$NODE" scripts/publish.ts --require-today --deploy >> "$LOG" 2>&1; then
   echo "=== $(date -u +%FT%TZ) publish ok" >> "$LOG"
   ping "exit-index publish OK $today: live at exit-index.seedlesslabs.xyz"
+  # Keep every night public and diffable: commit the published data to main.
+  if [ "$(git branch --show-current)" = main ]; then
+    git add data/index.json public/data engine/calib/backtest.json >> "$LOG" 2>&1
+    { git commit -q -m "data: nightly index $today" && git pull -q --rebase origin main && git push -q origin main; } >> "$LOG" 2>&1 || echo "data commit skipped" >> "$LOG"
+  else
+    echo "not on main, data commit skipped" >> "$LOG"
+  fi
 else
   echo "=== $(date -u +%FT%TZ) publish FAILED" >> "$LOG"
   err=$(tac "$LOG" 2>/dev/null | grep -m1 -E 'Error|error' || tail -r "$LOG" | grep -m1 -E 'Error|error')

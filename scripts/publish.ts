@@ -32,12 +32,15 @@ const history = (read('data/index/history.json') as any[]).slice(-30).map((h) =>
   medianHaircut10kPct: h.medianHaircut10kPct,
 }));
 
-// Accuracy: calibration aggregates from the engine baseline, backtest from the 2 Dec run (3,222 real sells >= $200).
+// Accuracy: calibration from the engine baseline, backtest read straight from the committed backtest output (never hardcoded).
 const calibPath = 'engine/calib/baseline.json';
 const calib = existsSync(join(LT, calibPath)) ? read(calibPath) : null;
+const btPath = 'engine/calib/backtest.json';
+const bt = existsSync(join(LT, btPath)) ? read(btPath) : null;
+const r2 = (x: number) => Math.round(x * 100) / 100;
 const accuracy = {
   calibration: calib ? { at: calib.at, types: calib.types } : null,
-  backtest: { at: '2026-12-02', sells: 3222, minUsd: 200, medianAbsErrPp: { pumpswap: 0.59, raydium: 0.26 }, biasPp: { pumpswap: 0.58 } },
+  backtest: bt ? { at: bt.at.slice(0, 10), sells: bt.sells, minUsd: bt.minUsd, medianAbsErrPp: { pumpswap: r2(bt.types.pumpswap.medianAbsErrPp), raydium: r2(bt.types.raydium.medianAbsErrPp) }, biasPp: { pumpswap: r2(bt.types.pumpswap.medianBiasPp) } } : null,
 };
 
 mkdirSync(join(root, 'data'), { recursive: true });
@@ -47,6 +50,9 @@ writeFileSync(join(root, 'data/index.json'), out);
 writeFileSync(join(root, 'public/data/rankings.json'), out);
 writeFileSync(join(root, 'public/data/history.json'), JSON.stringify(history));
 writeFileSync(join(root, 'public/data/accuracy.json'), JSON.stringify(accuracy));
+// One file per night, kept forever, so any past run can be checked against today's.
+mkdirSync(join(root, 'public/data/archive'), { recursive: true });
+writeFileSync(join(root, `public/data/archive/${index.headline.date}.json`), out);
 console.log(`published ${index.headline.date}: ${index.rows.length} rows, ${(out.length / 1024).toFixed(0)} KB, ${history.length} days`);
 
 // launchd has no shell PATH: run the vercel CLI with this node binary by absolute path.
